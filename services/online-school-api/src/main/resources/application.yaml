@@ -32,7 +32,7 @@ server:
 app:
   docs:
     title: ${APP_DOCS_TITLE:Online School Cloud API}
-    version: ${APP_DOCS_VERSION:v1}
+    version: ${APP_DOCS_VERSION:v1.1}
     description: ${APP_DOCS_DESCRIPTION:JWT secured API for managing students, teachers, administrators, courses, books and enrolments.}
     bearer-scheme-name: ${APP_DOCS_BEARER_SCHEME_NAME:bearerAuth}
     default-password: ${APP_DOCS_DEFAULT_PASSWORD:password}
