@@ -14,7 +14,7 @@ services:
       start_period: 30s
 
   online-shop-api:
-    image: bogdandanielioan/ci-cd-online-shop-api:df3a202
+    image: bogdandanielioan/ci-cd-online-shop-api:b32ebd3
     restart: unless-stopped
     depends_on:
       mysql:
