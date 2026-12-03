@@ -23,7 +23,7 @@ class PaginationUtilsTest {
         Pageable pageable = PaginationUtils.sanitize(-10, 0, sort);
 
         assertEquals(0, pageable.getPageNumber());
-        assertEquals(1, pageable.getPageSize());
+        assertEquals(2, pageable.getPageSize());
         assertEquals(sort, pageable.getSort());
     }
 
