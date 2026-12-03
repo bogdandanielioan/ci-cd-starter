@@ -37,3 +37,4 @@ jobs:
           report_paths: services/online-shop-api/target/surefire-reports/TEST-*.xml
           include_passed: true
           detailed_summary: true
+          exclude_sources: /target/
