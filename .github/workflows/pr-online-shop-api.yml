@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   checks: write
+  pull-requests: write
 
 jobs:
   verify:
@@ -38,3 +39,13 @@ jobs:
           include_passed: true
           detailed_summary: true
           exclude_sources: /target/
+
+      - uses: madrapps/jacoco-report@v1.8.0
+        if: always()
+        with:
+          paths: services/online-shop-api/target/site/jacoco/jacoco.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: online-shop-api coverage
+          min-coverage-overall: 70
+          min-coverage-changed-files: 70
+          update-comment: true
