@@ -16,6 +16,9 @@ public final class PaginationUtils {
     public static Pageable sanitize(int page, int size, Sort sort) {
         int sanitizedPage = Math.max(page, 0);
         int sanitizedSize = Math.max(size, 1);
+        if (sort != null && sort.equals("id")) {
+            return PageRequest.of(sanitizedPage, sanitizedSize, Sort.by("id"));
+        }
         Sort sanitizedSort = Objects.requireNonNullElseGet(sort, () -> Sort.by("id"));
         return PageRequest.of(sanitizedPage, sanitizedSize, sanitizedSort);
     }
