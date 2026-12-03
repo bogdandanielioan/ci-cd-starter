@@ -34,6 +34,8 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.tag.outputs.value }}
     steps:
       - uses: actions/checkout@v7
 
@@ -55,3 +57,28 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/ci-cd-online-shop-api:${{ steps.tag.outputs.value }}
+
+  update-compose:
+    needs: build-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build-push.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: sed -i "s|ci-cd-online-shop-api:.*|ci-cd-online-shop-api:$TAG|" ops/docker-compose.yaml
+
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ops/docker-compose.yaml
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(ops): online-shop-api $TAG"
+          for _ in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
