@@ -7,6 +7,10 @@ on:
       - services/online-library-api/**
       - .github/workflows/pr-online-library-api.yml
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   checks: write
@@ -49,3 +53,17 @@ jobs:
           min-coverage-overall: 60
           min-coverage-changed-files: 60
           update-comment: true
+
+  docker-build:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/online-library-api
+          push: false
