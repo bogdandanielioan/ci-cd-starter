@@ -2,7 +2,7 @@ FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /src
 COPY pom.xml .
 RUN mvn -q dependency:go-offline
-COPY srcx ./src
+COPY src ./src
 RUN mvn -q -DskipTests package && cp target/*.jar app.jar
 
 FROM eclipse-temurin:17-jre
