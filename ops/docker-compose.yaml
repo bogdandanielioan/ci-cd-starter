@@ -14,9 +14,7 @@ services:
       start_period: 30s
 
   online-shop-api:
-    build:
-      context: ../services/online-shop-api
-    image: ${DOCKER_USER:-local}/ci-cd-online-shop-api:${SHOP_TAG:-dev}
+    image: bogdandanielioan/ci-cd-online-shop-api:1.0
     restart: unless-stopped
     depends_on:
       mysql:
@@ -29,9 +27,7 @@ services:
       SERVER_SERVLET_CONTEXT_PATH: /shop
 
   online-school-api:
-    build:
-      context: ../services/online-school-api
-    image: ${DOCKER_USER:-local}/ci-cd-online-school-api:${SCHOOL_TAG:-dev}
+    image: bogdandanielioan/ci-cd-online-school-api:1.0
     restart: unless-stopped
     depends_on:
       mysql:
@@ -44,9 +40,7 @@ services:
       SERVER_SERVLET_CONTEXT_PATH: /school
 
   online-library-api:
-    build:
-      context: ../services/online-library-api
-    image: ${DOCKER_USER:-local}/ci-cd-online-library-api:${LIBRARY_TAG:-dev}
+    image: bogdandanielioan/ci-cd-online-library-api:1.0
     restart: unless-stopped
     depends_on:
       mysql:
