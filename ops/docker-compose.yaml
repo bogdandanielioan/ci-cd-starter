@@ -27,7 +27,7 @@ services:
       SERVER_SERVLET_CONTEXT_PATH: /shop
 
   online-school-api:
-    image: bogdandanielioan/ci-cd-online-school-api:8631089
+    image: bogdandanielioan/ci-cd-online-school-api:a319866
     restart: unless-stopped
     depends_on:
       mysql:
