@@ -16,7 +16,7 @@ services:
   online-shop-api:
     build:
       context: ../services/online-shop-api
-    image: ${DOCKER_USER:-local}/online-shop-api:${SHOP_TAG:-dev}
+    image: ${DOCKER_USER:-local}/ci-cd-online-shop-api:${SHOP_TAG:-dev}
     restart: unless-stopped
     depends_on:
       mysql:
@@ -31,7 +31,7 @@ services:
   online-school-api:
     build:
       context: ../services/online-school-api
-    image: ${DOCKER_USER:-local}/online-school-api:${SCHOOL_TAG:-dev}
+    image: ${DOCKER_USER:-local}/ci-cd-online-school-api:${SCHOOL_TAG:-dev}
     restart: unless-stopped
     depends_on:
       mysql:
@@ -46,7 +46,7 @@ services:
   online-library-api:
     build:
       context: ../services/online-library-api
-    image: ${DOCKER_USER:-local}/online-library-api:${LIBRARY_TAG:-dev}
+    image: ${DOCKER_USER:-local}/ci-cd-online-library-api:${LIBRARY_TAG:-dev}
     restart: unless-stopped
     depends_on:
       mysql:
