@@ -68,6 +68,8 @@ jobs:
       TAG: ${{ needs.build-push.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
 
       - run: sed -i "s|ci-cd-online-school-api:.*|ci-cd-online-school-api:$TAG|" ops/docker-compose.yaml
 

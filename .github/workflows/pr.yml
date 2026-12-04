@@ -1,0 +1,100 @@
+name: pr
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            online-shop-api:
+              - services/online-shop-api/**
+              - .github/workflows/pr.yml
+            online-school-api:
+              - services/online-school-api/**
+              - .github/workflows/pr.yml
+            online-library-api:
+              - services/online-library-api/**
+              - .github/workflows/pr.yml
+
+  verify:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.service == 'online-shop-api' && '17' || '21' }}
+          cache: maven
+          cache-dependency-path: services/${{ matrix.service }}/pom.xml
+
+      - run: mvn -B verify
+
+      - uses: mikepenz/action-junit-report@v6
+        if: always()
+        with:
+          check_name: ${{ matrix.service }} tests
+          report_paths: services/${{ matrix.service }}/target/surefire-reports/TEST-*.xml
+          include_passed: true
+          detailed_summary: true
+          exclude_sources: /target/
+
+      - uses: madrapps/jacoco-report@v1.8.0
+        if: always()
+        with:
+          paths: services/${{ matrix.service }}/target/site/jacoco/jacoco.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: ${{ matrix.service }} coverage
+          min-coverage-overall: ${{ matrix.service == 'online-library-api' && 60 || 70 }}
+          min-coverage-changed-files: ${{ matrix.service == 'online-library-api' && 60 || 70 }}
+          update-comment: true
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: services/${{ matrix.service }}
+          push: false
+
+  gate:
+    needs: [changes, verify]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          VERIFY: ${{ needs.verify.result }}
+        run: |
+          echo "changes=$CHANGES verify=$VERIFY"
+          [ "$CHANGES" = success ] && { [ "$VERIFY" = success ] || [ "$VERIFY" = skipped ]; }
